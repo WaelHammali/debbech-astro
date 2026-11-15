@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { createClient } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
+import { env, requireEnv } from "../../lib/env";
 
 export const prerender = false;
 
@@ -14,9 +15,8 @@ const fail = (code: string, status: number) =>
 
 /** Same table and function the Next app uses (D94): service-role only, one RPC. */
 async function rateLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
-  const url = import.meta.env.SUPABASE_URL;
-  const serviceKey = import.meta.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY not set");
+  const url = requireEnv("SUPABASE_URL");
+  const serviceKey = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const { data, error } = await admin.rpc("rate_limit_hit", {
     p_key: key,
@@ -34,7 +34,7 @@ async function sha256(value: string): Promise<string> {
 }
 
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
-  const secret = import.meta.env.TURNSTILE_SECRET_KEY;
+  const secret = env("TURNSTILE_SECRET_KEY");
   if (!secret) return false;
   const body = new URLSearchParams({ secret, response: token });
   if (ip) body.set("remoteip", ip);
@@ -109,9 +109,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       <p><strong>Total: ${total / 1000} DT</strong></p>`;
     const text = `New order request\n${fullName}\n${normalizedPhone}\n${city}\n${address}\n${note ?? ""}\nTotal: ${total / 1000} DT`;
 
-    const apiKey = import.meta.env.BREVO_API_KEY;
-    const from = import.meta.env.MAIL_FROM;
-    const to = import.meta.env.OWNER_EMAIL;
+    const apiKey = env("BREVO_API_KEY");
+    const from = env("MAIL_FROM");
+    const to = env("OWNER_EMAIL");
     if (!apiKey || !from || apiKey === NOT_CONFIGURED || from === NOT_CONFIGURED) {
       console.error(`[order-request] Brevo not configured — no email sent to ${to}`);
       return new Response(JSON.stringify({ data: { ok: true } }), { status: 201 });

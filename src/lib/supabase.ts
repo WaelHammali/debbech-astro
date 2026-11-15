@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
+import { requireEnv } from "./env";
 
-const url = import.meta.env.SUPABASE_URL;
-const key = import.meta.env.SUPABASE_ANON_KEY;
-if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_ANON_KEY not set");
+const url = requireEnv("SUPABASE_URL");
+const key = requireEnv("SUPABASE_ANON_KEY");
 
 // Anon key only, and only ever against the public_* views (never base tables): the same
 // read surface the public catalog already exposes, so RLS stays the enforcement boundary.
