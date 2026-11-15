@@ -1,0 +1,49 @@
+---
+import Base from "../../layouts/Base.astro";
+import { useT, type Locale } from "../../lib/i18n";
+import { CONTACT, whatsappLink, telLink } from "../../lib/contact";
+
+export function getStaticPaths() {
+  return [{ params: { locale: "en" } }, { params: { locale: "ar" } }];
+}
+
+const locale = Astro.params.locale as Locale;
+const t = useT(locale);
+const values = [
+  ["about.valuePremiumTitle", "about.valuePremiumBody"],
+  ["about.valueDesignTitle", "about.valueDesignBody"],
+  ["about.valueLocalTitle", "about.valueLocalBody"],
+  ["about.valueTimelessTitle", "about.valueTimelessBody"],
+] as const;
+---
+
+<Base locale={locale} title={`${t("about.titleLead")}${t("about.titleHighlight")} — Debbech Wear`}>
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <p class="text-xs uppercase tracking-[0.3em] text-bronze">{t("about.eyebrow")}</p>
+    <h1 class="mt-4 font-heading text-3xl sm:text-5xl">
+      {t("about.heroLine1")}<br />
+      {t("about.heroLine2Lead")} <span class="text-bronze">{t("about.heroLine2Highlight")}</span>
+    </h1>
+    <p class="mt-6 max-w-2xl text-sm leading-relaxed text-muted">{t("about.heroBody")}</p>
+
+    <div class="mt-14 grid gap-6 sm:grid-cols-2">
+      {
+        values.map(([title, body]) => (
+          <div class="card p-6">
+            <h2 class="font-heading text-lg">{t(title)}</h2>
+            <p class="mt-2 text-sm text-muted">{t(body)}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-14 border-t border-card-border pt-8">
+      <h2 class="font-heading text-xl">{t("nav.about")}</h2>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a class="hover:text-bronze" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+        <li><a class="hover:text-bronze" href={whatsappLink()}>WhatsApp +216 {CONTACT.whatsapp}</a></li>
+        <li><a class="hover:text-bronze" href={telLink(CONTACT.phoneSecondary)}>+216 {CONTACT.phoneSecondary}</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>

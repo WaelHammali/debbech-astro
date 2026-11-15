@@ -1,0 +1,399 @@
+{
+  "_note": "price_dt (89, owner 2026-11-09), stock_per_variant (10 per color x size, owner 2026-11-09) and all description_* fields are owner-confirmed, not invented (see docs/DECISIONS.md D128/D135). working_name_ar for ninja/pirate/sorcerer-hoodie is an agent translation, needs owner review (D130). Image color tags: black/white/beige map to the owner-managed colors list.",
+  "colors": [
+    {
+      "key": "black",
+      "en": "Black",
+      "ar": "أسود",
+      "hex": "#111111"
+    },
+    {
+      "key": "white",
+      "en": "White",
+      "ar": "أبيض",
+      "hex": "#F4F4F2"
+    },
+    {
+      "key": "beige",
+      "en": "Beige",
+      "ar": "بيج",
+      "hex": "#D6C4A3"
+    }
+  ],
+  "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+  ],
+  "collections": [
+    {
+      "key": "Anime Collection",
+      "slug": "anime-collection",
+      "name_en": "Anime Collection",
+      "ar": "مجموعة الأنمي",
+      "description_en": "Hoodies inspired by the anime characters and stories we grew up watching.",
+      "description_ar": "هوديات مستوحاة من شخصيات وقصص الأنمي التي كبرنا على مشاهدتها."
+    },
+    {
+      "key": "Signature Collection",
+      "slug": "signature-collection",
+      "name_en": "Signature Collection",
+      "ar": "التشكيلة المميزة",
+      "description_en": "Debbech Wear's own original designs.",
+      "description_ar": "تصاميم ديبش وير الأصلية."
+    }
+  ],
+  "articles": [
+    {
+      "slug": "ninja-hoodie",
+      "working_name_en": "Shinobi Hoodie",
+      "working_name_ar": "هودي شينوبي",
+      "collection": "Anime Collection",
+      "gender": "unisex",
+      "colors": [
+        "black",
+        "white"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "price_dt": 89,
+      "stock_per_variant": 10,
+      "images": [
+        {
+          "file": "ninja-hoodie/black-1-product.webp",
+          "color": "black",
+          "kind": "product",
+          "kb": 221,
+          "sort_order": 0
+        },
+        {
+          "file": "ninja-hoodie/white-1-product.webp",
+          "color": "white",
+          "kind": "product",
+          "kb": 245,
+          "sort_order": 1
+        }
+      ],
+      "description_en": "Fabric imported from Turkey 🇹🇷\nUltra-soft fleece, pleasant to the touch.\nWeight over 320 G for optimal quality and structure.\nLined hood for extra comfort and a premium finish.\nPerfectly finished seams with careful detailing.\nPill-resistant fabric that keeps its look and quality over time.\nPremium quality in every detail.",
+      "description_ar": "قماش مستورد من تركيا 🇹🇷\nMolton ناعم ومريح على البشرة (Soft Touch).\nوزن أكثر من 320 G لضمان الجودة والثبات.\nCapuche مبطّنة بـ doublure لراحة ومظهر أفخم.\nخياطة Premium بتشطيب دقيق ومتقن.\nقماش ثابت، ما يتفلفلش وما يفقدش جودته بسهولة.\nPremium Quality. Every Detail Matters.",
+      "description_fr": "Tissu importé de Turquie 🇹🇷\nMolleton ultra-doux et agréable au toucher.\nGrammage supérieur à 320 G pour une qualité et une tenue optimales.\nCapuche doublée pour plus de confort et une finition premium.\nCoutures parfaitement réalisées avec une finition soignée.\nTissu résistant au boulochage, qui conserve son aspect et sa qualité dans le temps.\nLa qualité premium dans chaque détail"
+    },
+    {
+      "slug": "pirate-hoodie",
+      "working_name_en": "Straw Hat Hoodie",
+      "working_name_ar": "هودي قبعة القش",
+      "collection": "Anime Collection",
+      "gender": "unisex",
+      "colors": [
+        "black",
+        "white"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "price_dt": 89,
+      "stock_per_variant": 10,
+      "images": [
+        {
+          "file": "pirate-hoodie/black-1-product.webp",
+          "color": "black",
+          "kind": "product",
+          "kb": 239,
+          "sort_order": 0
+        },
+        {
+          "file": "pirate-hoodie/white-1-product.webp",
+          "color": "white",
+          "kind": "product",
+          "kb": 276,
+          "sort_order": 1
+        },
+        {
+          "file": "pirate-hoodie/black-2-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 122,
+          "sort_order": 2
+        },
+        {
+          "file": "pirate-hoodie/black-3-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 160,
+          "sort_order": 3
+        },
+        {
+          "file": "pirate-hoodie/black-4-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 145,
+          "sort_order": 4
+        },
+        {
+          "file": "pirate-hoodie/black-5-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 150,
+          "sort_order": 5
+        }
+      ],
+      "description_en": "Fabric imported from Turkey 🇹🇷\nUltra-soft fleece, pleasant to the touch.\nWeight over 320 G for optimal quality and structure.\nLined hood for extra comfort and a premium finish.\nPerfectly finished seams with careful detailing.\nPill-resistant fabric that keeps its look and quality over time.\nPremium quality in every detail.",
+      "description_ar": "قماش مستورد من تركيا 🇹🇷\nMolton ناعم ومريح على البشرة (Soft Touch).\nوزن أكثر من 320 G لضمان الجودة والثبات.\nCapuche مبطّنة بـ doublure لراحة ومظهر أفخم.\nخياطة Premium بتشطيب دقيق ومتقن.\nقماش ثابت، ما يتفلفلش وما يفقدش جودته بسهولة.\nPremium Quality. Every Detail Matters.",
+      "description_fr": "Tissu importé de Turquie 🇹🇷\nMolleton ultra-doux et agréable au toucher.\nGrammage supérieur à 320 G pour une qualité et une tenue optimales.\nCapuche doublée pour plus de confort et une finition premium.\nCoutures parfaitement réalisées avec une finition soignée.\nTissu résistant au boulochage, qui conserve son aspect et sa qualité dans le temps.\nLa qualité premium dans chaque détail"
+    },
+    {
+      "slug": "sorcerer-hoodie",
+      "working_name_en": "Sorcerer Hoodie",
+      "working_name_ar": "هودي الساحر",
+      "collection": "Anime Collection",
+      "gender": "unisex",
+      "colors": [
+        "black",
+        "white"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "price_dt": 89,
+      "stock_per_variant": 10,
+      "images": [
+        {
+          "file": "sorcerer-hoodie/black-1-product.webp",
+          "color": "black",
+          "kind": "product",
+          "kb": 248,
+          "sort_order": 0
+        },
+        {
+          "file": "sorcerer-hoodie/white-1-product.webp",
+          "color": "white",
+          "kind": "product",
+          "kb": 239,
+          "sort_order": 1
+        },
+        {
+          "file": "sorcerer-hoodie/black-2-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 111,
+          "sort_order": 2
+        },
+        {
+          "file": "sorcerer-hoodie/black-3-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 89,
+          "sort_order": 3
+        },
+        {
+          "file": "sorcerer-hoodie/black-4-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 169,
+          "sort_order": 4
+        },
+        {
+          "file": "sorcerer-hoodie/black-5-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 143,
+          "sort_order": 5
+        }
+      ],
+      "description_en": "Fabric imported from Turkey 🇹🇷\nUltra-soft fleece, pleasant to the touch.\nWeight over 320 G for optimal quality and structure.\nLined hood for extra comfort and a premium finish.\nPerfectly finished seams with careful detailing.\nPill-resistant fabric that keeps its look and quality over time.\nPremium quality in every detail.",
+      "description_ar": "قماش مستورد من تركيا 🇹🇷\nMolton ناعم ومريح على البشرة (Soft Touch).\nوزن أكثر من 320 G لضمان الجودة والثبات.\nCapuche مبطّنة بـ doublure لراحة ومظهر أفخم.\nخياطة Premium بتشطيب دقيق ومتقن.\nقماش ثابت، ما يتفلفلش وما يفقدش جودته بسهولة.\nPremium Quality. Every Detail Matters.",
+      "description_fr": "Tissu importé de Turquie 🇹🇷\nMolleton ultra-doux et agréable au toucher.\nGrammage supérieur à 320 G pour une qualité et une tenue optimales.\nCapuche doublée pour plus de confort et une finition premium.\nCoutures parfaitement réalisées avec une finition soignée.\nTissu résistant au boulochage, qui conserve son aspect et sa qualité dans le temps.\nLa qualité premium dans chaque détail"
+    },
+    {
+      "slug": "patience-key-hoodie",
+      "working_name_en": "Patience Is The Key Hoodie",
+      "working_name_ar": "الصبر مفتاح الفرج",
+      "collection": "Signature Collection",
+      "gender": "unisex",
+      "colors": [
+        "white",
+        "black",
+        "beige"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "price_dt": 89,
+      "stock_per_variant": 10,
+      "images": [
+        {
+          "file": "patience-key-hoodie/black-1-product.webp",
+          "color": "black",
+          "kind": "product",
+          "kb": 37,
+          "sort_order": 0
+        },
+        {
+          "file": "patience-key-hoodie/white-1-product.webp",
+          "color": "white",
+          "kind": "product",
+          "kb": 43,
+          "sort_order": 1
+        },
+        {
+          "file": "patience-key-hoodie/beige-1-product.webp",
+          "color": "beige",
+          "kind": "product",
+          "kb": 48,
+          "sort_order": 2
+        },
+        {
+          "file": "patience-key-hoodie/black-2-lifestyle.webp",
+          "color": "black",
+          "kind": "lifestyle",
+          "kb": 32,
+          "sort_order": 3
+        }
+      ],
+      "description_en": "Fabric imported from Turkey 🇹🇷\nUltra-soft fleece, pleasant to the touch.\nWeight over 320 G for optimal quality and structure.\nLined hood for extra comfort and a premium finish.\nPerfectly finished seams with careful detailing.\nPill-resistant fabric that keeps its look and quality over time.\nPremium quality in every detail.",
+      "description_ar": "قماش مستورد من تركيا 🇹🇷\nMolton ناعم ومريح على البشرة (Soft Touch).\nوزن أكثر من 320 G لضمان الجودة والثبات.\nCapuche مبطّنة بـ doublure لراحة ومظهر أفخم.\nخياطة Premium بتشطيب دقيق ومتقن.\nقماش ثابت، ما يتفلفلش وما يفقدش جودته بسهولة.\nPremium Quality. Every Detail Matters.",
+      "description_fr": "Tissu importé de Turquie 🇹🇷\nMolleton ultra-doux et agréable au toucher.\nGrammage supérieur à 320 G pour une qualité et une tenue optimales.\nCapuche doublée pour plus de confort et une finition premium.\nCoutures parfaitement réalisées avec une finition soignée.\nTissu résistant au boulochage, qui conserve son aspect et sa qualité dans le temps.\nLa qualité premium dans chaque détail"
+    },
+    {
+      "slug": "qawem-hoodie",
+      "working_name_en": "Qawem Hoodie",
+      "working_name_ar": "قاوم",
+      "collection": "Signature Collection",
+      "gender": "unisex",
+      "colors": [
+        "white",
+        "black"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "price_dt": 89,
+      "stock_per_variant": 10,
+      "images": [
+        {
+          "file": "qawem-hoodie/white-1-product.webp",
+          "color": "white",
+          "kind": "product",
+          "kb": 26,
+          "sort_order": 0
+        },
+        {
+          "file": "qawem-hoodie/white-2-product.webp",
+          "color": "white",
+          "kind": "product",
+          "kb": 60,
+          "sort_order": 1
+        },
+        {
+          "file": "qawem-hoodie/black-1-product.webp",
+          "color": "black",
+          "kind": "product",
+          "kb": 16,
+          "sort_order": 2
+        },
+        {
+          "file": "qawem-hoodie/black-2-product.webp",
+          "color": "black",
+          "kind": "product",
+          "kb": 49,
+          "sort_order": 3
+        }
+      ],
+      "description_en": "Fabric imported from Turkey 🇹🇷\nUltra-soft fleece, pleasant to the touch.\nWeight over 320 G for optimal quality and structure.\nLined hood for extra comfort and a premium finish.\nPerfectly finished seams with careful detailing.\nPill-resistant fabric that keeps its look and quality over time.\nPremium quality in every detail.",
+      "description_ar": "قماش مستورد من تركيا 🇹🇷\nMolton ناعم ومريح على البشرة (Soft Touch).\nوزن أكثر من 320 G لضمان الجودة والثبات.\nCapuche مبطّنة بـ doublure لراحة ومظهر أفخم.\nخياطة Premium بتشطيب دقيق ومتقن.\nقماش ثابت، ما يتفلفلش وما يفقدش جودته بسهولة.\nPremium Quality. Every Detail Matters.",
+      "description_fr": "Tissu importé de Turquie 🇹🇷\nMolleton ultra-doux et agréable au toucher.\nGrammage supérieur à 320 G pour une qualité et une tenue optimales.\nCapuche doublée pour plus de confort et une finition premium.\nCoutures parfaitement réalisées avec une finition soignée.\nTissu résistant au boulochage, qui conserve son aspect et sa qualité dans le temps.\nLa qualité premium dans chaque détail"
+    },
+    {
+      "slug": "heart-calligraphy-hoodie",
+      "working_name_en": "Heart Calligraphy Hoodie",
+      "working_name_ar": "ما يسكن القلب",
+      "collection": "Signature Collection",
+      "gender": "unisex",
+      "colors": [
+        "white"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "price_dt": 89,
+      "stock_per_variant": 10,
+      "images": [
+        {
+          "file": "heart-calligraphy-hoodie/white-1-product.webp",
+          "color": "white",
+          "kind": "product",
+          "kb": 69,
+          "sort_order": 0
+        },
+        {
+          "file": "heart-calligraphy-hoodie/white-2-product.webp",
+          "color": "white",
+          "kind": "product",
+          "kb": 66,
+          "sort_order": 1
+        }
+      ],
+      "description_en": "Fabric imported from Turkey 🇹🇷\nUltra-soft fleece, pleasant to the touch.\nWeight over 320 G for optimal quality and structure.\nLined hood for extra comfort and a premium finish.\nPerfectly finished seams with careful detailing.\nPill-resistant fabric that keeps its look and quality over time.\nPremium quality in every detail.",
+      "description_ar": "قماش مستورد من تركيا 🇹🇷\nMolton ناعم ومريح على البشرة (Soft Touch).\nوزن أكثر من 320 G لضمان الجودة والثبات.\nCapuche مبطّنة بـ doublure لراحة ومظهر أفخم.\nخياطة Premium بتشطيب دقيق ومتقن.\nقماش ثابت، ما يتفلفلش وما يفقدش جودته بسهولة.\nPremium Quality. Every Detail Matters.",
+      "description_fr": "Tissu importé de Turquie 🇹🇷\nMolleton ultra-doux et agréable au toucher.\nGrammage supérieur à 320 G pour une qualité et une tenue optimales.\nCapuche doublée pour plus de confort et une finition premium.\nCoutures parfaitement réalisées avec une finition soignée.\nTissu résistant au boulochage, qui conserve son aspect et sa qualité dans le temps.\nLa qualité premium dans chaque détail"
+    },
+    {
+      "slug": "tunisia-stickers-hoodie",
+      "working_name_en": "Tunisia Stickers Hoodie",
+      "working_name_ar": "ستيكرز تونس",
+      "collection": "Signature Collection",
+      "gender": "unisex",
+      "colors": [
+        "beige"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "price_dt": 89,
+      "stock_per_variant": 10,
+      "images": [
+        {
+          "file": "tunisia-stickers-hoodie/beige-1-product.webp",
+          "color": "beige",
+          "kind": "product",
+          "kb": 261,
+          "sort_order": 0
+        }
+      ],
+      "description_en": "Fabric imported from Turkey 🇹🇷\nUltra-soft fleece, pleasant to the touch.\nWeight over 320 G for optimal quality and structure.\nLined hood for extra comfort and a premium finish.\nPerfectly finished seams with careful detailing.\nPill-resistant fabric that keeps its look and quality over time.\nPremium quality in every detail.",
+      "description_ar": "قماش مستورد من تركيا 🇹🇷\nMolton ناعم ومريح على البشرة (Soft Touch).\nوزن أكثر من 320 G لضمان الجودة والثبات.\nCapuche مبطّنة بـ doublure لراحة ومظهر أفخم.\nخياطة Premium بتشطيب دقيق ومتقن.\nقماش ثابت، ما يتفلفلش وما يفقدش جودته بسهولة.\nPremium Quality. Every Detail Matters.",
+      "description_fr": "Tissu importé de Turquie 🇹🇷\nMolleton ultra-doux et agréable au toucher.\nGrammage supérieur à 320 G pour une qualité et une tenue optimales.\nCapuche doublée pour plus de confort et une finition premium.\nCoutures parfaitement réalisées avec une finition soignée.\nTissu résistant au boulochage, qui conserve son aspect et sa qualité dans le temps.\nLa qualité premium dans chaque détail"
+    }
+  ]
+}

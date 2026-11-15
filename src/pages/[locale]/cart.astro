@@ -1,0 +1,85 @@
+---
+import Base from "../../layouts/Base.astro";
+import { useT, type Locale } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return [{ params: { locale: "en" } }, { params: { locale: "ar" } }];
+}
+
+const locale = Astro.params.locale as Locale;
+const t = useT(locale);
+---
+
+<Base locale={locale} title={`${t("cart.title")} — Debbech Wear`}>
+  <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <h1 class="mb-8 font-heading text-3xl">{t("cart.title")}</h1>
+
+    <p hidden data-empty class="text-sm text-muted">
+      {t("cart.empty")}
+      <a href={`/${locale}/shop`} class="ms-2 text-bronze underline">{t("cart.continueShopping")}</a>
+    </p>
+
+    <ul data-lines class="divide-y divide-card-border"></ul>
+
+    <div hidden data-summary class="mt-8 flex items-center justify-between border-t border-card-border pt-6">
+      <span class="text-base">{t("cart.subtotal")}</span>
+      <span class="text-xl text-bronze" data-subtotal></span>
+    </div>
+
+    <a
+      hidden
+      data-checkout
+      href={`/${locale}/checkout`}
+      class="mt-6 block bg-bronze px-6 py-3 text-center text-sm font-semibold uppercase tracking-wide text-background hover:bg-bronze-dark"
+    >
+      {t("cart.checkout")}
+    </a>
+  </section>
+</Base>
+
+<script define:vars={{ locale, removeLabel: t("cart.remove") }}>
+  const fmt = (m) => `${m % 1000 === 0 ? m / 1000 : (m / 1000).toFixed(3)} ${locale === "ar" ? "د.ت" : "DT"}`;
+  const read = () => JSON.parse(localStorage.getItem("cart") ?? "[]");
+
+  function render() {
+    const lines = read();
+    const list = document.querySelector("[data-lines]");
+    const empty = document.querySelector("[data-empty]");
+    const summary = document.querySelector("[data-summary]");
+    const checkout = document.querySelector("[data-checkout]");
+    if (!list) return;
+
+    list.innerHTML = "";
+    empty.hidden = lines.length > 0;
+    summary.hidden = lines.length === 0;
+    checkout.hidden = lines.length === 0;
+
+    let subtotal = 0;
+    for (const line of lines) {
+      subtotal += line.priceMillimes * line.quantity;
+      const li = document.createElement("li");
+      li.className = "flex items-center justify-between gap-4 py-4";
+      li.innerHTML = `
+        <div>
+          <a class="text-sm hover:text-bronze" href="/${locale}/shop/${line.slug}">${line.name}</a>
+          <p class="mt-1 text-xs text-muted">× ${line.quantity}</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-bronze">${fmt(line.priceMillimes * line.quantity)}</span>
+          <button type="button" data-remove="${line.variantId}" class="text-xs text-muted underline hover:text-foreground">${removeLabel}</button>
+        </div>`;
+      list.appendChild(li);
+    }
+    document.querySelector("[data-subtotal]").textContent = fmt(subtotal);
+
+    list.querySelectorAll("[data-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        localStorage.setItem("cart", JSON.stringify(read().filter((l) => l.variantId !== btn.dataset.remove)));
+        dispatchEvent(new Event("cart:changed"));
+        render();
+      });
+    });
+  }
+
+  render();
+</script>

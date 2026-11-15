@@ -1,0 +1,81 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ProductCard from "../../../components/ProductCard.astro";
+import { getArticles, getCollections } from "../../../lib/catalog";
+import { localized, useT, type Locale } from "../../../lib/i18n";
+
+export function getStaticPaths() {
+  return [{ params: { locale: "en" } }, { params: { locale: "ar" } }];
+}
+
+const locale = Astro.params.locale as Locale;
+const t = useT(locale);
+const [articles, collections] = await Promise.all([getArticles(), getCollections()]);
+const counts = new Map<string, number>();
+for (const a of articles) if (a.collection_id) counts.set(a.collection_id, (counts.get(a.collection_id) ?? 0) + 1);
+---
+
+<Base locale={locale} title={`${t("shop.title")} — Debbech Wear`}>
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <h1 class="font-heading text-3xl sm:text-4xl">{t("shop.title")}</h1>
+    <p class="mt-2 text-sm text-muted">{t("shop.subtitle")}</p>
+
+    <div class="mt-10 lg:grid lg:grid-cols-[220px_1fr] lg:gap-10">
+      <aside class="mb-8 lg:mb-0">
+        <h2 class="mb-3 text-xs uppercase tracking-wide text-muted">{t("shop.categories")}</h2>
+        <ul class="space-y-2 text-sm" data-filters>
+          <li>
+            <button type="button" data-collection="" class="text-bronze hover:text-bronze-light">
+              {t("shop.allProducts")} ({articles.length})
+            </button>
+          </li>
+          {
+            collections.filter((c) => counts.has(c.id)).map((c) => (
+              <li>
+                <button type="button" data-collection={c.id} class="hover:text-bronze">
+                  {localized(c, "name", locale)} ({counts.get(c.id)})
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+
+      <div>
+        <div class="grid grid-cols-2 gap-6 lg:grid-cols-3" data-grid>
+          {
+            articles.map((a, i) => (
+              <div data-collection-id={a.collection_id ?? ""}>
+                <ProductCard article={a} locale={locale} eager={i < 3} />
+              </div>
+            ))
+          }
+        </div>
+        <p hidden data-empty class="py-12 text-center text-sm text-muted">{t("shop.noResults")}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.querySelector<HTMLElement>("[data-grid]");
+  const empty = document.querySelector<HTMLElement>("[data-empty]");
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filters] button"));
+
+  function apply(id: string) {
+    let shown = 0;
+    grid?.querySelectorAll<HTMLElement>("[data-collection-id]").forEach((el) => {
+      const match = !id || el.dataset.collectionId === id;
+      el.hidden = !match;
+      if (match) shown++;
+    });
+    if (empty) empty.hidden = shown > 0;
+    buttons.forEach((b) => b.classList.toggle("text-bronze", (b.dataset.collection ?? "") === id));
+    const url = new URL(location.href);
+    id ? url.searchParams.set("collection", id) : url.searchParams.delete("collection");
+    history.replaceState(null, "", url);
+  }
+
+  buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.collection ?? "")));
+  apply(new URL(location.href).searchParams.get("collection") ?? "");
+</script>

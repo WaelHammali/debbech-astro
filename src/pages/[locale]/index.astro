@@ -1,0 +1,80 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import hero from "../../assets/hero.webp";
+import { getArticles, getCollections } from "../../lib/catalog";
+import { localized, useT, type Locale } from "../../lib/i18n";
+import { imageUrl } from "../../lib/supabase";
+
+export function getStaticPaths() {
+  return [{ params: { locale: "en" } }, { params: { locale: "ar" } }];
+}
+
+const locale = Astro.params.locale as Locale;
+const t = useT(locale);
+const [articles, collections] = await Promise.all([getArticles(), getCollections()]);
+const newArrivals = articles.slice(0, 8);
+const covers = new Map(articles.filter((a) => a.cover_image_storage_path).map((a) => [a.collection_id, a.cover_image_storage_path!]));
+const featured = collections.filter((c) => covers.has(c.id)).slice(0, 3);
+---
+
+<Base locale={locale} title="Debbech Wear" transparentHeader>
+  <section class="relative h-[90vh] min-h-[520px] w-full overflow-hidden">
+    <Image
+      src={hero}
+      alt=""
+      widths={[640, 1024, 1600, 2000]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 h-full w-full object-cover object-[50%_35%] rtl:-scale-x-100"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/70"></div>
+    <div class="relative mx-auto flex h-full max-w-7xl flex-col items-start justify-end px-4 pb-24 sm:px-6">
+      <p class="mb-3 text-xs uppercase tracking-[0.3em] text-bronze">{t("home.heroEyebrow")}</p>
+      <h1 class="max-w-2xl font-heading text-4xl leading-tight sm:text-6xl">{t("footer.tagline")}</h1>
+      <p class="mt-4 max-w-xl text-sm text-muted">{t("home.heroSubtitle")}</p>
+      <a
+        href={`/${locale}/shop`}
+        class="mt-8 bg-bronze px-8 py-3 text-sm font-semibold uppercase tracking-wide text-background transition-colors hover:bg-bronze-dark"
+      >
+        {t("home.shopNow")}
+      </a>
+    </div>
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <h2 class="mb-8 font-heading text-2xl sm:text-3xl">{t("home.featuredCollections")}</h2>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((c) => (
+            <a href={`/${locale}/shop?collection=${c.id}`} class="group card relative aspect-[3/2] overflow-hidden">
+              <img
+                src={imageUrl(covers.get(c.id)!)}
+                alt={localized(c, "name", locale)}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 flex items-end bg-gradient-to-t from-background/90 to-transparent p-4">
+                <h3 class="font-heading text-lg">{localized(c, "name", locale)}</h3>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+    <div class="mb-8 flex items-baseline justify-between">
+      <h2 class="font-heading text-2xl sm:text-3xl">{t("home.newArrivals")}</h2>
+      <a href={`/${locale}/shop`} class="text-sm text-bronze hover:underline">{t("home.viewAll")}</a>
+    </div>
+    <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
+      {newArrivals.map((a, i) => <ProductCard article={a} locale={locale} eager={i < 2} />)}
+    </div>
+  </section>
+</Base>

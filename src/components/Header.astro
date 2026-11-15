@@ -1,0 +1,126 @@
+---
+import { useT, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  transparent?: boolean;
+}
+const { locale, transparent = false } = Astro.props;
+const t = useT(locale);
+const other: Locale = locale === "en" ? "ar" : "en";
+const path = Astro.url.pathname.replace(/^\/(en|ar)/, "") || "/";
+const nav = [
+  { href: `/${locale}`, label: t("nav.home") },
+  { href: `/${locale}/shop`, label: t("nav.shop") },
+  { href: `/${locale}/collections`, label: t("nav.collections") },
+  { href: `/${locale}/about`, label: t("nav.about") },
+];
+const isActive = (href: string) =>
+  href === `/${locale}` ? Astro.url.pathname === href || Astro.url.pathname === `${href}/` : Astro.url.pathname.startsWith(href);
+---
+
+<header
+  id="site-header"
+  data-transparent={transparent ? "true" : "false"}
+  class:list={[
+    "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
+    transparent ? "bg-transparent" : "bg-background/95 backdrop-blur",
+  ]}
+>
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+    <a href={`/${locale}`} class="leading-none">
+      <span class="block font-heading text-xl tracking-wide">DEBBECH</span>
+      <span class="block text-[10px] tracking-[0.4em] text-bronze">W E A R</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="flex gap-8">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  "text-sm uppercase tracking-wide transition-colors hover:text-bronze",
+                  isActive(item.href) ? "text-bronze" : "text-foreground",
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <a href={`/${other}${path}`} class="text-sm uppercase tracking-wide hover:text-bronze">
+        {other.toUpperCase()}
+      </a>
+      <a href={`/${locale}/cart`} aria-label={t("nav.cart")} class="relative text-sm hover:text-bronze">
+        {t("nav.cart")}
+        <span
+          data-cart-badge
+          hidden
+          class="absolute -end-3 -top-2 min-w-4 rounded-full bg-bronze px-1 text-center text-[10px] text-background"
+        ></span>
+      </a>
+      <button type="button" aria-label="Menu" aria-expanded="false" data-menu-toggle class="md:hidden">☰</button>
+    </div>
+  </div>
+
+  <nav data-mobile-menu hidden aria-label="Mobile" class="border-t border-card-border bg-background md:hidden">
+    <ul class="space-y-1 px-4 py-4">
+      {
+        nav.map((item) => (
+          <li>
+            <a href={item.href} class="block py-2 text-sm uppercase tracking-wide hover:text-bronze">
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const header = document.getElementById("site-header");
+  if (header?.dataset.transparent === "true") {
+    const onScroll = () => {
+      const solid = window.scrollY > 40;
+      header.classList.toggle("bg-background/95", solid);
+      header.classList.toggle("backdrop-blur", solid);
+      header.classList.toggle("bg-transparent", !solid);
+    };
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  const badge = document.querySelector<HTMLElement>("[data-cart-badge]");
+  function syncBadge() {
+    if (!badge) return;
+    let units = 0;
+    try {
+      units = (JSON.parse(localStorage.getItem("cart") ?? "[]") as { quantity: number }[]).reduce(
+        (sum, l) => sum + l.quantity,
+        0,
+      );
+    } catch {
+      units = 0;
+    }
+    badge.textContent = String(units);
+    badge.hidden = units === 0;
+  }
+  syncBadge();
+  addEventListener("cart:changed", syncBadge);
+  addEventListener("storage", syncBadge);
+
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.querySelector<HTMLElement>("[data-mobile-menu]");
+  toggle?.addEventListener("click", () => {
+    const open = menu?.hidden ?? false;
+    if (menu) menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+</script>

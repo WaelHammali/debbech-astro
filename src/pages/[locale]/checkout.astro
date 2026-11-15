@@ -1,0 +1,168 @@
+---
+import Base from "../../layouts/Base.astro";
+import { useT, type Locale } from "../../lib/i18n";
+import { whatsappLink, CONTACT } from "../../lib/contact";
+
+export function getStaticPaths() {
+  return [{ params: { locale: "en" } }, { params: { locale: "ar" } }];
+}
+
+const locale = Astro.params.locale as Locale;
+const t = useT(locale);
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<Base locale={locale} title={`${t("orderRequest.title")} — Debbech Wear`}>
+  <section class="mx-auto max-w-lg px-4 py-12 sm:px-6">
+    <div data-success hidden class="text-center">
+      <h1 class="mb-4 font-heading text-3xl">{t("orderRequest.successTitle")}</h1>
+      <p class="text-sm text-muted">{t("orderRequest.successBody")}</p>
+      <a href={`/${locale}/shop`} class="mt-6 inline-block text-sm text-bronze underline">
+        {t("orderRequest.continueShopping")}
+      </a>
+    </div>
+
+    <div data-form-wrap>
+      <h1 class="mb-2 font-heading text-3xl">{t("orderRequest.title")}</h1>
+      <p class="mb-8 text-sm text-muted">{t("orderRequest.callToConfirm")}</p>
+
+      <ul data-lines class="mb-6 space-y-2 border-y border-card-border py-4 text-sm"></ul>
+      <div class="mb-8 flex justify-between">
+        <span>{t("orderRequest.total")}</span>
+        <span class="text-bronze" data-total></span>
+      </div>
+
+      <form data-form class="space-y-5">
+        <div>
+          <label for="or-name" class="mb-1 block text-xs uppercase tracking-wide text-muted">
+            {t("orderRequest.fullName")}
+          </label>
+          <input id="or-name" name="fullName" required minlength="2" maxlength="100" class="w-full border border-card-border bg-surface px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="or-phone" class="mb-1 block text-xs uppercase tracking-wide text-muted">
+            {t("orderRequest.phone")}
+          </label>
+          <input id="or-phone" name="phone" type="tel" required placeholder="+216 XX XXX XXX" pattern="^(\+216)?[0-9]{8}$" class="w-full border border-card-border bg-surface px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="or-city" class="mb-1 block text-xs uppercase tracking-wide text-muted">
+            {t("orderRequest.city")}
+          </label>
+          <input id="or-city" name="city" required minlength="2" maxlength="100" class="w-full border border-card-border bg-surface px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="or-address" class="mb-1 block text-xs uppercase tracking-wide text-muted">
+            {t("orderRequest.address")}
+          </label>
+          <input id="or-address" name="address" required minlength="5" maxlength="300" class="w-full border border-card-border bg-surface px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="or-note" class="mb-1 block text-xs uppercase tracking-wide text-muted">
+            {t("orderRequest.note")}
+          </label>
+          <textarea id="or-note" name="note" rows="3" maxlength="500" class="w-full border border-card-border bg-surface px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div class="absolute -start-[9999px]" aria-hidden="true">
+          <label for="or-website">Website</label>
+          <input id="or-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-size="flexible" />}
+
+        <p data-error hidden role="alert" class="border border-red-400/40 bg-red-400/10 px-3 py-2 text-xs text-red-300"></p>
+
+        <button type="submit" class="w-full bg-bronze px-6 py-3 text-sm font-semibold uppercase tracking-wide text-background hover:bg-bronze-dark disabled:opacity-60">
+          {t("orderRequest.submit")}
+        </button>
+      </form>
+    </div>
+  </section>
+</Base>
+
+{siteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}
+
+<script
+  define:vars={{
+    locale,
+    whatsapp: whatsappLink(),
+    whatsappLabel: `WhatsApp +216 ${CONTACT.whatsapp}`,
+    labels: {
+      submitting: t("orderRequest.submitting"),
+      submit: t("orderRequest.submit"),
+      generic: t("orderRequest.errorGeneric"),
+      brevo: t("orderRequest.errorBrevoFailed"),
+      rate: t("orderRequest.errorRateLimited"),
+      stock: t("orderRequest.errorNotOrderable"),
+      bot: t("orderRequest.errorBotCheckFailed"),
+    },
+  }}
+>
+  const fmt = (m) => `${m % 1000 === 0 ? m / 1000 : (m / 1000).toFixed(3)} ${locale === "ar" ? "د.ت" : "DT"}`;
+  const lines = JSON.parse(localStorage.getItem("cart") ?? "[]");
+  const form = document.querySelector("[data-form]");
+  const errorEl = document.querySelector("[data-error]");
+
+  if (lines.length === 0) {
+    location.replace(`/${locale}/cart`);
+  } else {
+    const list = document.querySelector("[data-lines]");
+    let total = 0;
+    for (const l of lines) {
+      total += l.priceMillimes * l.quantity;
+      const li = document.createElement("li");
+      li.className = "flex justify-between";
+      li.innerHTML = `<span>${l.name} × ${l.quantity}</span><span class="text-bronze">${fmt(l.priceMillimes * l.quantity)}</span>`;
+      list.appendChild(li);
+    }
+    document.querySelector("[data-total]").textContent = fmt(total);
+  }
+
+  const messageFor = (code) =>
+    ({ INTERNAL: `${labels.brevo} ${whatsappLabel}`, RATE_LIMITED: labels.rate, NOT_ORDERABLE: labels.stock, FORBIDDEN: labels.bot })[code] ??
+    labels.generic;
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const button = form.querySelector("button[type=submit]");
+    errorEl.hidden = true;
+    button.disabled = true;
+    button.textContent = labels.submitting;
+
+    const data = new FormData(form);
+    const body = {
+      fullName: data.get("fullName"),
+      phone: data.get("phone"),
+      city: data.get("city"),
+      address: data.get("address"),
+      note: data.get("note") || undefined,
+      website: data.get("website") || undefined,
+      turnstileToken: data.get("cf-turnstile-response") ?? "",
+      items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+    };
+
+    try {
+      const res = await fetch("/api/order-request", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.code ?? "INTERNAL");
+      }
+      localStorage.removeItem("cart");
+      dispatchEvent(new Event("cart:changed"));
+      document.querySelector("[data-form-wrap]").hidden = true;
+      document.querySelector("[data-success]").hidden = false;
+    } catch (err) {
+      errorEl.textContent = messageFor(err.message);
+      errorEl.hidden = false;
+      window.turnstile?.reset();
+    } finally {
+      button.disabled = false;
+      button.textContent = labels.submit;
+    }
+  });
+</script>

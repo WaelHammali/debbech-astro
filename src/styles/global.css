@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0b0b0a;
+  --color-surface: #121210;
+  --color-card-border: rgba(255, 255, 255, 0.08);
+  --color-foreground: #f2ede4;
+  --color-muted: #a39a8c;
+  --color-bronze: #a97c50;
+  --color-bronze-dark: #8a6440;
+  --color-bronze-light: #be9467;
+  --radius-card: 12px;
+
+  --font-heading: "Playfair Display", ui-serif, serif;
+  --font-ui: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  body {
+    font-family: var(--font-ui);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+
+  .card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-card);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
