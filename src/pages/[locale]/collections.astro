@@ -11,7 +11,13 @@ export function getStaticPaths() {
 const locale = Astro.params.locale as Locale;
 const t = useT(locale);
 const [articles, collections] = await Promise.all([getArticles(), getCollections()]);
-const covers = new Map(articles.filter((a) => a.cover_image_storage_path).map((a) => [a.collection_id, a.cover_image_storage_path!]));
+// The collection cover specifically shows the front view, not the back used everywhere else
+// (shop grid, product page) — a swap of just this one spot, not the per-article cover logic.
+const covers = new Map(
+  articles
+    .filter((a) => a.cover_image_storage_path)
+    .map((a) => [a.collection_id, a.cover_image_storage_path!.replace("-1-back.webp", "-2-front.webp")]),
+);
 const withArticles = collections.filter((c) => covers.has(c.id));
 ---
 

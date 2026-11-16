@@ -16,7 +16,13 @@ const t = useT(locale);
 const [articles, collections, colors] = await Promise.all([getArticles(), getCollections(), getColors()]);
 const colorNames = Object.fromEntries(colors.map((c) => [c.id, localized(c, "name", locale)]));
 const newArrivals = articles.slice(0, 8);
-const covers = new Map(articles.filter((a) => a.cover_image_storage_path).map((a) => [a.collection_id, a.cover_image_storage_path!]));
+// The collection cover specifically shows the front view, not the back used everywhere else
+// (shop grid, product page) — a swap of just this one spot, not the per-article cover logic.
+const covers = new Map(
+  articles
+    .filter((a) => a.cover_image_storage_path)
+    .map((a) => [a.collection_id, a.cover_image_storage_path!.replace("-1-back.webp", "-2-front.webp")]),
+);
 const featured = collections.filter((c) => covers.has(c.id)).slice(0, 3);
 ---
 
