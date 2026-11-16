@@ -1,13 +1,13 @@
 // @ts-check
 import { defineConfig } from "astro/config";
-import netlify from "@astrojs/netlify";
+import cloudflare from "@astrojs/cloudflare";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   // Catalog pages prerender; the order-request endpoint opts into SSR per-route.
   output: "static",
-  adapter: netlify({ imageCDN: false }),
-  site: "https://debbech-wear.netlify.app",
+  adapter: cloudflare({ imageService: "compile" }),
+  site: "https://debbechwear.pages.dev",
   i18n: {
     locales: ["en", "ar"],
     defaultLocale: "en",

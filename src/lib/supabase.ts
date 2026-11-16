@@ -1,12 +1,21 @@
-import { createClient } from "@supabase/supabase-js";
-import { requireEnv } from "./env";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { env, requireEnv } from "./env";
 
-const url = requireEnv("SUPABASE_URL");
-const key = requireEnv("SUPABASE_ANON_KEY");
+type RuntimeEnv = Record<string, string | undefined> | undefined;
 
-// Anon key only, and only ever against the public_* views (never base tables): the same
-// read surface the public catalog already exposes, so RLS stays the enforcement boundary.
-export const supabase = createClient(url, key, { auth: { persistSession: false } });
+// Built per call rather than at module scope: on Cloudflare Workers the values only exist on the
+// request's own bindings, so a module-level client would be constructed before they are readable.
+// Anon key only, and only ever against the public_* views (never base tables): the same read
+// surface the public catalog already exposes, so RLS stays the enforcement boundary.
+export function getSupabase(runtimeEnv?: RuntimeEnv): SupabaseClient {
+  return createClient(requireEnv("SUPABASE_URL", runtimeEnv), requireEnv("SUPABASE_ANON_KEY", runtimeEnv), {
+    auth: { persistSession: false },
+  });
+}
+
+export function imageBase(runtimeEnv?: RuntimeEnv): string {
+  return env("SUPABASE_URL", runtimeEnv) ?? "";
+}
 
 export interface Article {
   id: string;
@@ -57,6 +66,7 @@ export interface Named {
   hex?: string;
 }
 
+/** Only ever called while prerendering, so the build environment supplies SUPABASE_URL. */
 export function imageUrl(storagePath: string): string {
-  return `${url}/storage/v1/object/public/article-images/${storagePath}`;
+  return `${imageBase()}/storage/v1/object/public/article-images/${storagePath}`;
 }

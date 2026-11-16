@@ -1,7 +1,9 @@
 import type { APIRoute } from "astro";
 import { createClient } from "@supabase/supabase-js";
-import { supabase } from "../../lib/supabase";
+import { getSupabase } from "../../lib/supabase";
 import { env, requireEnv } from "../../lib/env";
+
+type RuntimeEnv = Record<string, string | undefined> | undefined;
 
 export const prerender = false;
 
@@ -14,9 +16,9 @@ const fail = (code: string, status: number) =>
   new Response(JSON.stringify({ error: { code } }), { status, headers: { "content-type": "application/json" } });
 
 /** Same table and function the Next app uses (D94): service-role only, one RPC. */
-async function rateLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
-  const url = requireEnv("SUPABASE_URL");
-  const serviceKey = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
+async function rateLimit(key: string, limit: number, windowSeconds: number, runtimeEnv: RuntimeEnv): Promise<boolean> {
+  const url = requireEnv("SUPABASE_URL", runtimeEnv);
+  const serviceKey = requireEnv("SUPABASE_SERVICE_ROLE_KEY", runtimeEnv);
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const { data, error } = await admin.rpc("rate_limit_hit", {
     p_key: key,
@@ -33,8 +35,8 @@ async function sha256(value: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
-  const secret = env("TURNSTILE_SECRET_KEY");
+async function verifyTurnstile(token: string, ip: string, runtimeEnv: RuntimeEnv): Promise<boolean> {
+  const secret = env("TURNSTILE_SECRET_KEY", runtimeEnv);
   if (!secret) return false;
   const body = new URLSearchParams({ secret, response: token });
   if (ip) body.set("remoteip", ip);
@@ -53,7 +55,8 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
   }
 }
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
+  const runtimeEnv = (locals as { runtime?: { env?: Record<string, string | undefined> } }).runtime?.env;
   const body = await request.json().catch(() => null);
   if (!body) return fail("VALIDATION", 400);
 
@@ -71,11 +74,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const normalizedPhone = phone.trim().startsWith("+216") ? phone.trim() : `+216${phone.trim()}`;
 
   try {
-    if (!(await rateLimit(`orderRequestIp:${ip}`, 10, 3600))) return fail("RATE_LIMITED", 429);
-    if (!(await rateLimit(`orderRequestPhone:${await sha256(normalizedPhone)}`, 10, 86400))) return fail("RATE_LIMITED", 429);
-    if (!(await verifyTurnstile(String(turnstileToken ?? ""), ip))) return fail("FORBIDDEN", 403);
+    if (!(await rateLimit(`orderRequestIp:${ip}`, 10, 3600, runtimeEnv))) return fail("RATE_LIMITED", 429);
+    if (!(await rateLimit(`orderRequestPhone:${await sha256(normalizedPhone)}`, 10, 86400, runtimeEnv))) return fail("RATE_LIMITED", 429);
+    if (!(await verifyTurnstile(String(turnstileToken ?? ""), ip, runtimeEnv))) return fail("FORBIDDEN", 403);
 
     const variantIds = [...new Set(items.map((i: any) => i.variantId))];
+    const supabase = getSupabase(runtimeEnv);
     const { data: variants, error } = await supabase
       .from("public_variants")
       .select("id,article_id,size_id,color_id,price_millimes,display_state")
@@ -109,9 +113,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       <p><strong>Total: ${total / 1000} DT</strong></p>`;
     const text = `New order request\n${fullName}\n${normalizedPhone}\n${city}\n${address}\n${note ?? ""}\nTotal: ${total / 1000} DT`;
 
-    const apiKey = env("BREVO_API_KEY");
-    const from = env("MAIL_FROM");
-    const to = env("OWNER_EMAIL");
+    const apiKey = env("BREVO_API_KEY", runtimeEnv);
+    const from = env("MAIL_FROM", runtimeEnv);
+    const to = env("OWNER_EMAIL", runtimeEnv);
     if (!apiKey || !from || apiKey === NOT_CONFIGURED || from === NOT_CONFIGURED) {
       console.error(`[order-request] Brevo not configured — no email sent to ${to}`);
       return new Response(JSON.stringify({ data: { ok: true } }), { status: 201 });

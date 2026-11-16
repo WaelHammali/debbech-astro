@@ -2,6 +2,8 @@
 import { Image } from "astro:assets";
 import hero from "../assets/hero.webp";
 import "../styles/global.css";
+
+const base = Astro.site?.href.replace(/\/$/, "") ?? "";
 ---
 
 <!doctype html>
@@ -12,8 +14,8 @@ import "../styles/global.css";
     <title>Debbech Wear</title>
     <meta name="description" content="Streetwear | Culture | Identity" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" hreflang="en" href="https://debechxwear.netlify.app/en" />
-    <link rel="alternate" hreflang="ar" href="https://debechxwear.netlify.app/ar" />
+    <link rel="alternate" hreflang="en" href={`${base}/en`} />
+    <link rel="alternate" hreflang="ar" href={`${base}/ar`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
