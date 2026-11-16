@@ -7,6 +7,9 @@ export default defineConfig({
   // Catalog pages prerender; the order-request endpoint opts into SSR per-route.
   output: "static",
   adapter: cloudflare({ imageService: "compile" }),
+  // Nothing here uses sessions (the cart lives in localStorage), and leaving them on would make
+  // the build demand a SESSION KV namespace that would otherwise never be read.
+  session: false,
   site: "https://debbechwear.pages.dev",
   i18n: {
     locales: ["en", "ar"],
