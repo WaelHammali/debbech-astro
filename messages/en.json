@@ -222,6 +222,8 @@
   "orderRequest": {
     "title": "Order request",
     "callToConfirm": "We will call you to confirm. Payment on delivery or pickup.",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
     "total": "Total",
     "fullName": "Full name",
     "phone": "Phone",

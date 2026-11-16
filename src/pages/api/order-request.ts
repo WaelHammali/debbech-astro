@@ -10,6 +10,9 @@ export const prerender = false;
 const NOT_CONFIGURED = "not-configured-yet";
 const MAX_ITEMS = 10;
 const MAX_QTY = 3;
+// Flat delivery fee per order, owner's own number (2026-11-17) — recomputed here, never trusted
+// from the client, same as every price in this request.
+const DELIVERY_FEE_MILLIMES = 8000;
 const PHONE = /^(\+216)?\d{8}$/;
 
 const fail = (code: string, status: number) =>
@@ -110,8 +113,9 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       <p><strong>${fullName}</strong><br>${normalizedPhone}<br>${city}<br>${address}</p>
       ${note ? `<p><em>${note}</em></p>` : ""}
       <table border="1" cellpadding="6" cellspacing="0">${rows.join("")}</table>
-      <p><strong>Total: ${total / 1000} DT</strong></p>`;
-    const text = `New order request\n${fullName}\n${normalizedPhone}\n${city}\n${address}\n${note ?? ""}\nTotal: ${total / 1000} DT`;
+      <p>Subtotal: ${total / 1000} DT<br>Delivery: ${DELIVERY_FEE_MILLIMES / 1000} DT<br>
+      <strong>Total: ${(total + DELIVERY_FEE_MILLIMES) / 1000} DT</strong></p>`;
+    const text = `New order request\n${fullName}\n${normalizedPhone}\n${city}\n${address}\n${note ?? ""}\nSubtotal: ${total / 1000} DT\nDelivery: ${DELIVERY_FEE_MILLIMES / 1000} DT\nTotal: ${(total + DELIVERY_FEE_MILLIMES) / 1000} DT`;
 
     const apiKey = env("BREVO_API_KEY", runtimeEnv);
     const from = env("MAIL_FROM", runtimeEnv);

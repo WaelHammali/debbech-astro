@@ -26,10 +26,20 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       <h1 class="mb-2 font-heading text-3xl">{t("orderRequest.title")}</h1>
       <p class="mb-8 text-sm text-muted">{t("orderRequest.callToConfirm")}</p>
 
-      <ul data-lines class="mb-6 space-y-2 border-y border-card-border py-4 text-sm"></ul>
-      <div class="mb-8 flex justify-between">
-        <span>{t("orderRequest.total")}</span>
-        <span class="text-bronze" data-total></span>
+      <ul data-lines class="mb-4 space-y-2 border-y border-card-border py-4 text-sm"></ul>
+      <div class="mb-8 space-y-1 text-sm">
+        <div class="flex justify-between text-muted">
+          <span>{t("orderRequest.subtotal")}</span>
+          <span data-subtotal></span>
+        </div>
+        <div class="flex justify-between text-muted">
+          <span>{t("orderRequest.delivery")}</span>
+          <span data-delivery></span>
+        </div>
+        <div class="flex justify-between pt-1 text-base text-foreground">
+          <span>{t("orderRequest.total")}</span>
+          <span class="text-bronze" data-total></span>
+        </div>
       </div>
 
       <form data-form class="space-y-5">
@@ -88,6 +98,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     locale,
     whatsapp: whatsappLink(),
     whatsappLabel: `WhatsApp +216 ${CONTACT.whatsapp}`,
+    deliveryFeeMillimes: 8000,
     labels: {
       submitting: t("orderRequest.submitting"),
       submit: t("orderRequest.submit"),
@@ -108,15 +119,31 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     location.replace(`/${locale}/cart`);
   } else {
     const list = document.querySelector("[data-lines]");
-    let total = 0;
+    let subtotal = 0;
     for (const l of lines) {
-      total += l.priceMillimes * l.quantity;
+      subtotal += l.priceMillimes * l.quantity;
       const li = document.createElement("li");
       li.className = "flex justify-between";
       li.innerHTML = `<span>${l.name} × ${l.quantity}</span><span class="text-bronze">${fmt(l.priceMillimes * l.quantity)}</span>`;
       list.appendChild(li);
     }
-    document.querySelector("[data-total]").textContent = fmt(total);
+    document.querySelector("[data-subtotal]").textContent = fmt(subtotal);
+    document.querySelector("[data-delivery]").textContent = fmt(deliveryFeeMillimes);
+    document.querySelector("[data-total]").textContent = fmt(subtotal + deliveryFeeMillimes);
+  }
+
+  // Remembers the customer's info (owner's own call, 2026-11-17: not an account, just this
+  // browser) so a returning customer sees the form already filled in, including the phone they
+  // used last time — every field, phone included, stays editable, so ordering for someone else
+  // or from a different number is just typing over it.
+  try {
+    const saved = JSON.parse(localStorage.getItem("orderInfo") ?? "{}");
+    if (saved.fullName) form.querySelector("#or-name").value = saved.fullName;
+    if (saved.city) form.querySelector("#or-city").value = saved.city;
+    if (saved.address) form.querySelector("#or-address").value = saved.address;
+    if (saved.phone) form.querySelector("#or-phone").value = saved.phone;
+  } catch {
+    // Corrupt or absent localStorage value: leave the form blank, nothing to recover.
   }
 
   const messageFor = (code) =>
@@ -152,6 +179,10 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         const json = await res.json().catch(() => null);
         throw new Error(json?.error?.code ?? "INTERNAL");
       }
+      localStorage.setItem(
+        "orderInfo",
+        JSON.stringify({ fullName: body.fullName, phone: body.phone, city: body.city, address: body.address }),
+      );
       localStorage.removeItem("cart");
       dispatchEvent(new Event("cart:changed"));
       document.querySelector("[data-form-wrap]").hidden = true;
