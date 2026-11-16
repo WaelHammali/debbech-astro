@@ -1,7 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import ProductCard from "../../../components/ProductCard.astro";
-import { getArticles, getCollections } from "../../../lib/catalog";
+import { getArticles, getCollections, getColors } from "../../../lib/catalog";
 import { localized, useT, type Locale } from "../../../lib/i18n";
 
 export function getStaticPaths() {
@@ -10,7 +10,8 @@ export function getStaticPaths() {
 
 const locale = Astro.params.locale as Locale;
 const t = useT(locale);
-const [articles, collections] = await Promise.all([getArticles(), getCollections()]);
+const [articles, collections, colors] = await Promise.all([getArticles(), getCollections(), getColors()]);
+const colorNames = Object.fromEntries(colors.map((c) => [c.id, localized(c, "name", locale)]));
 const counts = new Map<string, number>();
 for (const a of articles) if (a.collection_id) counts.set(a.collection_id, (counts.get(a.collection_id) ?? 0) + 1);
 ---
@@ -46,7 +47,7 @@ for (const a of articles) if (a.collection_id) counts.set(a.collection_id, (coun
           {
             articles.map((a, i) => (
               <div data-collection-id={a.collection_id ?? ""}>
-                <ProductCard article={a} locale={locale} eager={i < 3} />
+                <ProductCard article={a} locale={locale} eager={i < 3} colorNames={colorNames} />
               </div>
             ))
           }

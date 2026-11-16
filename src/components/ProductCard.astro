@@ -6,11 +6,15 @@ interface Props {
   article: Article;
   locale: Locale;
   eager?: boolean;
+  /** color id -> localized name, so a swatch can say which colour it is rather than only show it. */
+  colorNames?: Record<string, string>;
 }
-const { article, locale, eager = false } = Astro.props;
+const { article, locale, eager = false, colorNames = {} } = Astro.props;
 const t = useT(locale);
 const name = localized(article, "name", locale);
 const soldOut = article.display_state !== "in_stock";
+const colors = article.available_colors ?? [];
+const colorLabels = colors.map((c) => colorNames[c.id]).filter(Boolean);
 ---
 
 <a href={`/${locale}/shop/${article.slug}`} class="group block">
@@ -46,11 +50,20 @@ const soldOut = article.display_state !== "in_stock";
     )}
   </div>
   {
-    article.available_colors && article.available_colors.length > 0 && (
-      <div class="mt-2 flex gap-1.5">
-        {article.available_colors.map((c) => (
-          <span class="h-3 w-3 rounded-full border border-white/20" style={`background-color:${c.hex}`} />
+    colors.length > 0 && (
+      // The ring, not a border, is what keeps a near-black swatch visible against a near-black
+      // card; the label is read out instead of the swatches, which carry no meaning on their own.
+      <div class="mt-2 flex items-center gap-1.5">
+        {colors.map((c) => (
+          <span
+            class="h-4 w-4 rounded-full ring-1 ring-white/40"
+            style={`background-color:${c.hex}`}
+            title={colorNames[c.id] ?? ""}
+          />
         ))}
+        <span class="sr-only">
+          {colorLabels.length > 0 ? colorLabels.join(", ") : `${colors.length}`}
+        </span>
       </div>
     )
   }

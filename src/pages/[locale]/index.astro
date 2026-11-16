@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import ProductCard from "../../components/ProductCard.astro";
 import hero from "../../assets/hero.webp";
-import { getArticles, getCollections } from "../../lib/catalog";
+import { getArticles, getCollections, getColors } from "../../lib/catalog";
 import { localized, useT, type Locale } from "../../lib/i18n";
 import { imageUrl } from "../../lib/supabase";
 
@@ -13,7 +13,8 @@ export function getStaticPaths() {
 
 const locale = Astro.params.locale as Locale;
 const t = useT(locale);
-const [articles, collections] = await Promise.all([getArticles(), getCollections()]);
+const [articles, collections, colors] = await Promise.all([getArticles(), getCollections(), getColors()]);
+const colorNames = Object.fromEntries(colors.map((c) => [c.id, localized(c, "name", locale)]));
 const newArrivals = articles.slice(0, 8);
 const covers = new Map(articles.filter((a) => a.cover_image_storage_path).map((a) => [a.collection_id, a.cover_image_storage_path!]));
 const featured = collections.filter((c) => covers.has(c.id)).slice(0, 3);
@@ -74,7 +75,7 @@ const featured = collections.filter((c) => covers.has(c.id)).slice(0, 3);
       <a href={`/${locale}/shop`} class="text-sm text-bronze hover:underline">{t("home.viewAll")}</a>
     </div>
     <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
-      {newArrivals.map((a, i) => <ProductCard article={a} locale={locale} eager={i < 2} />)}
+      {newArrivals.map((a, i) => <ProductCard article={a} locale={locale} eager={i < 2} colorNames={colorNames} />)}
     </div>
   </section>
 </Base>
